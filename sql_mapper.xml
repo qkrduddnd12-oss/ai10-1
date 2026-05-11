@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper>
+    <query id="get_drug_detail">
+        SELECT * FROM drug 
+        WHERE drugcd = :drug_code
+    </query>
+
+    <query id="get_drug_all">
+        SELECT * FROM drug
+    </query>
+</mapper>
