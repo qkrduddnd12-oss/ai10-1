@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from database import get_db
-from mapper import get_sql
+from drug.database import get_db
+from drug.mapper import get_sql
 
 app = FastAPI()
 
