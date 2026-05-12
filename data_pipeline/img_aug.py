@@ -65,6 +65,10 @@ transform = A.Compose([
         fill_value=(0, 0, 0, 0), 
         p=0.3
     ),
+
+    # 지우기 및 가림
+    # A.CoarseDropout(max_holes=3, max_height=40, max_width=40, fill_value=0, p=0.3),
+    # A.GridDropout(ratio=0.1, unit_size_min=10, unit_size_max=30, random_offset=True, fill_value=0, p=0.2),
 ])
 
 # 4. 반복문을 통한 여러 장 생성 및 저장
