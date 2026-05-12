@@ -10,12 +10,12 @@ from azure.cognitiveservices.vision.customvision.training.models import (
 )
 
 # ── 설정 ────────────────────────────────────────────────────────────
-TRAINING_KEY      = os.environ.get("AZURE_CV_TRAINING_KEY", "")
-TRAINING_ENDPOINT = os.environ.get("AZURE_CV_ENDPOINT", "")
-PROJECT_ID        = os.environ.get("AZURE_CV_PROJECT_ID", "")
+TRAINING_KEY      = "9op1hof3MrAQKpiuJXkYiy19KBU0f19oxWkOZmFTq8TW8w9YVo70JQQJ99CEACYeBjFXJ3w3AAAJACOGop5N"
+TRAINING_ENDPOINT = "https://rx4ucv.cognitiveservices.azure.com/"
+PROJECT_ID        = "1team-rx4u-cls"
 
-SOURCE_EXCEL = "pill_list_최신3.xlsx"
-IMAGE_DIR    = "drug_img"
+SOURCE_EXCEL = ""
+IMAGE_DIR    = "/home/azureuser/drug_img"
 BATCH_SIZE   = 64  # Custom Vision 단일 배치 최대 이미지 수
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".gif")
