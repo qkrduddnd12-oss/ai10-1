@@ -1,0 +1,16 @@
+from sqlalchemy import Column, String
+from database import Base
+
+class Drug(Base):
+    __tablename__ = "drug"  # 테이블명
+    drugcd  = Column(String, primary_key=True, nullable=False)  # 약품 코드
+    drugnm  = Column(String, nullable=True)   # 약품명
+    ingrkr  = Column(String, nullable=True)   # 성분명 (한글)
+    ingren  = Column(String, nullable=True)   # 성분명 (영문)
+    catego  = Column(String, nullable=True)   # 분류
+    remark  = Column(String, nullable=True)   # 비고
+    effect  = Column(String, nullable=True)   # 효능/효과
+    dosage  = Column(String, nullable=True)   # 용법/용량
+    precau  = Column(String, nullable=True)   # 주의사항
+    guides  = Column(String, nullable=True)   # 안내
+    imgurl  = Column(String, nullable=True)   # 이미지 URL
