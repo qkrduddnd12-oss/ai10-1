@@ -1,7 +1,13 @@
 import logging
+from sqlalchemy import text
 from drug.models import Drug
-from drug.repository import DrugRepository
+from fastapi import UploadFile
+from drug.mapper import get_sql
+from drug.database import get_db
 from drug.schemas import DrugItem
+from sqlalchemy.orm import Session
+from fastapi import Depends, HTTPException
+from drug.repository import DrugRepository
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -10,8 +16,43 @@ class DrugService:
 
     def __init__(self, repository: DrugRepository):
         self.repository = DrugRepository
+    
+    async def upload_drug_img(self, image: UploadFile) -> str:
+        contents = await image.read()
+        with open("./test.jpg", "wb") as f:
+            f.write(contents)
+        logger.info(f"Image saved")
+        return "success"
 
-    def get_drug_metadata(self, request: DrugRepository) -> DrugItem:
-        todo_list = self.repository.get_drug_metadata(request)
-        return DrugItem()
+    # sql_mapper의 작성한 쿼리를 호출
+    def get_drug_by_query(
+        query_id: str, 
+        code: str = None, 
+        db: Session = Depends(get_db)
+    ):
+        # 1. XML에서 입력받은 query_id로 쿼리 문구 가져오기
+        query_str = get_sql(query_id)
+        
+        # 2. 쿼리가 존재하지 않을 경우 처리
+        if not query_str:
+            raise HTTPException(status_code=404, detail=f"Query ID '{query_id}'를 찾을 수 없습니다.")
+        
+        # 3. 쿼리 실행 (code가 있을 때와 없을 때 유연하게 대응)
+        # :drug_code 바인딩 변수가 쿼리에 있을 경우를 위해 dict 전달
+        params = {"drug_code": code} if code else {}
+        
+        try:
+            result_set = db.execute(text(query_str), params)
+            
+            # 4. 결과 반환 (단건 조회용 fetchone 혹은 다건 조회용 fetchall)
+            # 쿼리 성격에 따라 선택하거나, 일단 모두 fetchall로 받아 리스트로 반환하는 것이 범용적입니다.
+            rows = result_set.fetchall()
+            
+            if not rows:
+                return {"message": "데이터가 없습니다.", "query_id": query_id}
+                
+            return [dict(row._mapping) for row in rows]
+            
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"쿼리 실행 중 오류 발생: {str(e)}")
     

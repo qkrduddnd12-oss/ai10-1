@@ -1,5 +1,5 @@
 import logging
-import models
+import drug.models
 from sqlalchemy.orm import Session
 
 logging.basicConfig(level=logging.INFO)
