@@ -6,6 +6,7 @@ from drug.mapper import get_sql
 from drug.database import get_db
 from drug.schemas import DrugItem
 from sqlalchemy.orm import Session
+from .predictor import *
 from fastapi import Depends, HTTPException
 from drug.repository import DrugRepository
 
@@ -15,20 +16,22 @@ logger = logging.getLogger(__name__)
 class DrugService:
 
     def __init__(self, repository: DrugRepository):
-        self.repository = DrugRepository
+        self.repository = repository
     
     async def upload_drug_img(self, image: UploadFile) -> str:
         contents = await image.read()
-        with open("./test.jpg", "wb") as f:
+        result = predict_image(contents)
+        print("result",result)
+        with open(image.filename, "wb") as f:
             f.write(contents)
-        logger.info(f"Image saved")
-        return "success"
+        logger.info(f"Image saved: {image.filename}")
+        return image.filename
 
     # sql_mapper의 작성한 쿼리를 호출
     def get_drug_by_query(
             self,
             query_id: str, 
-            db: Session
+            params: dict = None
         ):
         # 1. XML에서 입력받은 query_id로 쿼리 문구 가져오기
         query_str = get_sql(query_id)
@@ -39,7 +42,7 @@ class DrugService:
         
         # 3. 쿼리 실행 
         try:
-            result_set = db.execute(text(query_str))
+            result_set = self.repository.db.execute(text(query_str), params or {})
             
             # 4. 결과 반환 (단건 조회용 fetchone 혹은 다건 조회용 fetchall)
             # 쿼리 성격에 따라 선택하거나, 일단 모두 fetchall로 받아 리스트로 반환하는 것이 범용적입니다.
