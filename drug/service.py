@@ -73,6 +73,9 @@ class DrugService:
             "precau": drug.precau,
             "guides": drug.guides,
             "imgurl": drug.imgurl,
+            "doping": drug.doping,
+            "durinf": drug.durinf,
+            "aspect": drug.aspect,
         }
 
     def _get_same_catego_drugs(self, catego: str, exclude_drugnm: str) -> list:

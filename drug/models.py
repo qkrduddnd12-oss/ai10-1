@@ -14,3 +14,6 @@ class Drug(Base):
     precau  = Column(String, nullable=True)   # 주의사항
     guides  = Column(String, nullable=True)   # 안내
     imgurl  = Column(String, nullable=True)   # 이미지 URL
+    doping  = Column(String, nullable=True)   # 도핑
+    durinf  = Column(String, nullable=True)   # DUR정보
+    aspect  = Column(String, nullable=True)   # 성상

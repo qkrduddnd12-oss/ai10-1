@@ -17,18 +17,21 @@ async def upload_drug_img(
 ):
     return await service.upload_drug_img(image)  # image 전달
 
+class DrugSearchRequest(BaseModel):
+    keyword: Optional[str] = None
+    category: Optional[str] = None
+
 # 검색 필터 API
-@router.get("/select_drug") 
+@router.post("/select_drug") 
 def select_drug(
-    # Query: URL의 ?keyword=... 부분을 읽어옵니다. 없어도 되므로 Optional 처리.
-    keyword: Optional[str] = Query(None, description="제품명 또는 성분명으로 검색"),
-    category: Optional[str] = Query(None, description="특정 카테고리로 필터링"),
+    request: DrugSearchRequest,
     # Depends: 실행 시점에 필요한 Service 객체를 자동으로 생성하여 주입
     service: DrugService = Depends(get_drug_service)
 ):
     try:
         # Service의 검색 함수 호출
-        results = service.filter_drugs(keyword=keyword, category=category)
+        print("keyword, category", request.keyword, request.category)
+        results = service.filter_drugs(keyword=request.keyword, category=request.category)
         
         # 최종 결과 반환
         return {
@@ -38,7 +41,7 @@ def select_drug(
         }
     except Exception as e:
         # 예기치 못한 에러 발생 시 로그를 남기고 500 에러 응답
-        logger.error(f"검색 중 오류 발생: {str(e)}")
+        # logger.error(f"검색 중 오류 발생: {str(e)}")
         raise HTTPException(status_code=500, detail="서버 내부 오류로 검색에 실패했습니다.")
 
 # JSON으로 받을 데이터 구조 정의
