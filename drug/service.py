@@ -47,6 +47,16 @@ class DrugService:
         if not drug:
             raise HTTPException(status_code=404, detail=f"약품 정보를 찾을 수 없습니다: {drugnm}")
         
+        drug_info = self._get_drug_info(drug)
+        same_catego_drugs = self._get_same_catego_drugs(drug.catego, drug.drugnm)
+
+        return {
+            **drug_info,
+            "probability": result["probability"],
+            "same_catego_drugs": same_catego_drugs,
+        }
+
+    def _get_drug_info(self, drug) -> dict:
         return {
             "drugnm": drug.drugnm,
             "ingrkr": drug.ingrkr,
@@ -57,8 +67,20 @@ class DrugService:
             "dosage": drug.dosage,
             "precau": drug.precau,
             "guides": drug.guides,
-            "probability": result["probability"],
         }
+
+    def _get_same_catego_drugs(self, catego: str, exclude_drugnm: str) -> list:
+        if not catego:
+            return []
+        categories = [c.strip() for c in catego.split(",") if c.strip()]
+        drugs = self.repository.find_by_catego(categories, exclude_drugnm)
+        seen = set()
+        result = []
+        for d in drugs:
+            if d.drugnm and d.drugnm not in seen:
+                seen.add(d.drugnm)
+                result.append(d.drugnm)
+        return result
 
     # sql_mapper의 작성한 쿼리를 호출
     def get_drug_by_query(
