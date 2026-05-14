@@ -1,10 +1,14 @@
+import os
+from dotenv import load_dotenv
 from msrest.authentication import ApiKeyCredentials
 from azure.cognitiveservices.vision.customvision.prediction import CustomVisionPredictionClient
 
-PREDICTION_KEY      = "PCSwTmoLAbkAitjVPDqVECAlWGxzyAIfMxWlME7fgaezxDvJ5qwEJQQJ99CEACYeBjFXJ3w3AAAIACOGbfb7"
-PREDICTION_ENDPOINT = "https://rx4ucv-prediction.cognitiveservices.azure.com/"
-PROJECT_ID          = "78820a1e-5506-4ec4-8b69-65ee74b8f89c"
-PUBLISHED_NAME      = "Iteration1"
+load_dotenv()
+
+PREDICTION_KEY      = os.getenv("PREDICTION_KEY")
+PREDICTION_ENDPOINT = os.getenv("PREDICTION_ENDPOINT")
+PROJECT_ID          = os.getenv("PROJECT_ID")
+PUBLISHED_NAME      = os.getenv("PUBLISHED_NAME", "Iteration1")
 
 def get_predictor() -> CustomVisionPredictionClient:
     credentials = ApiKeyCredentials(in_headers={"Prediction-key": PREDICTION_KEY})
