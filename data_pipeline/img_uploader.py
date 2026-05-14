@@ -16,9 +16,12 @@ from azure.cognitiveservices.vision.customvision.training.models import (
 )
 
 # ── 설정 ────────────────────────────────────────────────────────────
-TRAINING_KEY      = "9op1hof3MrAQKpiuJXkYiy19KBU0f19oxWkOZmFTq8TW8w9YVo70JQQJ99CEACYeBjFXJ3w3AAAJACOGop5N"
-TRAINING_ENDPOINT = "https://rx4ucv.cognitiveservices.azure.com/"
-PROJECT_ID        = "40669ff4-3957-48c2-869b-45ca0e344986"
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
+
+TRAINING_KEY      = os.getenv("TRAINING_KEY")
+TRAINING_ENDPOINT = os.getenv("TRAINING_ENDPOINT")
+PROJECT_ID        = os.getenv("TRAINING_PROJECT_ID")
 
 IMAGE_DIR    = "/home/azureuser/bg_aug_img/druginfo"
 BATCH_SIZE   = 64  # Custom Vision 단일 배치 최대 이미지 수
