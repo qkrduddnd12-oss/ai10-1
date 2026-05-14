@@ -1,5 +1,5 @@
 from sqlalchemy import Column, String
-from database import Base
+from drug.database import Base
 
 class Drug(Base):
     __tablename__ = "drug"  # 테이블명

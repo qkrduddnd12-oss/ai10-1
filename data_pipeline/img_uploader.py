@@ -1,11 +1,13 @@
 import os
 import sys
+import re
 import glob
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "drug"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from database import SessionLocal
-from models import Drug
+from sqlalchemy import create_engine
+from drug.database import SessionLocal
+from drug.models import Drug
 from msrest.authentication import ApiKeyCredentials
 from azure.cognitiveservices.vision.customvision.training import CustomVisionTrainingClient
 from azure.cognitiveservices.vision.customvision.training.models import (
@@ -16,9 +18,9 @@ from azure.cognitiveservices.vision.customvision.training.models import (
 # ── 설정 ────────────────────────────────────────────────────────────
 TRAINING_KEY      = "9op1hof3MrAQKpiuJXkYiy19KBU0f19oxWkOZmFTq8TW8w9YVo70JQQJ99CEACYeBjFXJ3w3AAAJACOGop5N"
 TRAINING_ENDPOINT = "https://rx4ucv.cognitiveservices.azure.com/"
-PROJECT_ID        = "78820a1e-5506-4ec4-8b69-65ee74b8f89c"
+PROJECT_ID        = "40669ff4-3957-48c2-869b-45ca0e344986"
 
-IMAGE_DIR    = "/home/azureuser/drug_img"
+IMAGE_DIR    = "/home/azureuser/bg_aug_img/druginfo"
 BATCH_SIZE   = 64  # Custom Vision 단일 배치 최대 이미지 수
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".gif")
@@ -39,8 +41,13 @@ def load_drug_map_from_db() -> dict[str, str]:
 
 
 # ── 로컬 이미지 파일 수집 ────────────────────────────────────────────
+_SYNTH_RE = re.compile(r"_synth_\d+$")
+
 def collect_images(image_dir: str, drug_map: dict[str, str]) -> dict[str, tuple[str, str]]:
-    """drug_cd 파일명으로 이미지를 찾아 {drug_cd: (약품명, 파일경로)} 반환"""
+    """drug_cd 파일명으로 이미지를 찾아 {stem: (약품명, 파일경로)} 반환
+    - 원본: A11A0740B0009.jpg
+    - 증강: A11A0740B0009_synth_25.jpg
+    """
     entries: dict[str, tuple[str, str]] = {}
     for ext in IMAGE_EXTS:
         for path in glob.glob(os.path.join(image_dir, f"*{ext}")):
@@ -48,7 +55,9 @@ def collect_images(image_dir: str, drug_map: dict[str, str]) -> dict[str, tuple[
             if stem in drug_map:
                 entries[stem] = (drug_map[stem], path)
             else:
-                print(stem)
+                base_cd = _SYNTH_RE.sub("", stem)
+                if base_cd in drug_map:
+                    entries[stem] = (drug_map[base_cd], path)
     return entries
 
 
@@ -155,10 +164,9 @@ def main():
     print(f"\n5. 이미지 업로드 (배치 크기: {BATCH_SIZE})")
     success, total = upload_images(trainer, PROJECT_ID, entries, tag_map)
 
-    # print(f"\n{'=' * 60}")
-    # print(f"업로드 완료: {success}/{total}개 성공")
-    # print("=" * 60)
-
+    print(f"\n{'=' * 60}")
+    print(f"업로드 완료: {success}/{total}개 성공")
+    print("=" * 60)
 
 if __name__ == "__main__":
     main()

@@ -1,44 +1,31 @@
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from drug.database import get_db
-from drug.mapper import get_sql
+from drug.router import router as drug_router
+from drug.database import Base, engine
+from fastapi import FastAPI, UploadFile, File
 
+Base.metadata.create_all(bind=engine)
 app = FastAPI()
+
+app.include_router(drug_router) # /drugs
 
 # 경로 설정 (URL)
 @app.get("/")
 def read_root():
     return {"message": "ai 10기 1팀 벡엔드 서버입니다."}
 
-@app.get("/drug/{query_id}")
-def read_drug_by_query(
-    query_id: str, 
-    code: str = None, 
-    db: Session = Depends(get_db)
-):
-    # 1. XML에서 입력받은 query_id로 쿼리 문구 가져오기
-    query_str = get_sql(query_id)
+@app.post("/recognize")
+async def recognize_image(image: UploadFile = File(...)):
+    # 1. 기본적인 정보 확인 (로그)
+    print(f"파일명: {image.filename}")
+    print(f"콘텐츠 타입: {image.content_type}")
+
+    # 2. 파일을 서버에 직접 저장해서 확인하기
+    UPLOAD_DIR = "/home/azureuser/test_img"
+    import os
+    if not os.path.exists(UPLOAD_DIR):
+        os.makedirs(UPLOAD_DIR)
+
+    file_path = os.path.join(UPLOAD_DIR, image.filename)
+    with open(file_path, "wb") as f:
+        f.write(await image.read()) # 바이너리 내용을 읽어서 파일로 저장
     
-    # 2. 쿼리가 존재하지 않을 경우 처리
-    if not query_str:
-        raise HTTPException(status_code=404, detail=f"Query ID '{query_id}'를 찾을 수 없습니다.")
-    
-    # 3. 쿼리 실행 (code가 있을 때와 없을 때 유연하게 대응)
-    # :drug_code 바인딩 변수가 쿼리에 있을 경우를 위해 dict 전달
-    params = {"drug_code": code} if code else {}
-    
-    try:
-        result_set = db.execute(text(query_str), params)
-        
-        # 4. 결과 반환 (단건 조회용 fetchone 혹은 다건 조회용 fetchall)
-        # 쿼리 성격에 따라 선택하거나, 일단 모두 fetchall로 받아 리스트로 반환하는 것이 범용적입니다.
-        rows = result_set.fetchall()
-        
-        if not rows:
-            return {"message": "데이터가 없습니다.", "query_id": query_id}
-            
-        return [dict(row._mapping) for row in rows]
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"쿼리 실행 중 오류 발생: {str(e)}")
+    return {"message": "이미지 수신 완료", "path": file_path}
