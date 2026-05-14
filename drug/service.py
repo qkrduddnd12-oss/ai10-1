@@ -30,17 +30,35 @@ def convert_to_jpeg(contents: bytes, filename: str) -> tuple[bytes, str]:
 class DrugService:
 
     def __init__(self, repository: DrugRepository):
-        self.repository = DrugRepository
+        self.repository = repository
 
-    async def upload_drug_img(self, image: UploadFile) -> str:
+    async def upload_drug_img(self, image: UploadFile) -> dict:
         contents = await image.read()
         contents, filename = convert_to_jpeg(contents, image.filename)
         result = predictor.predict_image(contents)
-        print("result",result)
-        with open(f"./{filename}", "wb") as f:
-            f.write(contents)
-        logger.info(f"Image saved: {filename}")
-        return "success"
+        logger.info(f"predict result: {result}")
+
+        if not result:
+            raise HTTPException(status_code=422, detail="약품을 인식하지 못했습니다.")
+
+        drugnm = result["tag"]
+        drug = self.repository.find_by_drugnm(drugnm)
+
+        if not drug:
+            raise HTTPException(status_code=404, detail=f"약품 정보를 찾을 수 없습니다: {drugnm}")
+        
+        return {
+            "drugnm": drug.drugnm,
+            "ingrkr": drug.ingrkr,
+            "ingren": drug.ingren,
+            "catego": drug.catego,
+            "remark": drug.remark,
+            "effect": drug.effect,
+            "dosage": drug.dosage,
+            "precau": drug.precau,
+            "guides": drug.guides,
+            "probability": result["probability"],
+        }
 
     # sql_mapper의 작성한 쿼리를 호출
     def get_drug_by_query(
