@@ -33,16 +33,8 @@
     "from selenium.webdriver.common.keys import Keys\n",
     "from selenium.webdriver.support.ui import WebDriverWait\n",
     "from selenium.webdriver.support import expected_conditions as EC\n",
-    "from webdriver_manager.chrome import ChromeDriverManager"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "b73d6c75",
-   "metadata": {},
-   "outputs": [],
-   "source": [
+    "from webdriver_manager.chrome import ChromeDriverManager\n",
+    "\n",
     "# --- 1. SSH 접속 정보 설정 ---\n",
     "SSH_HOST = \"40.82.152.255\"\n",
     "SSH_USER = \"azureuser\"\n",
