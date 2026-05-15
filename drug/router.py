@@ -1,11 +1,7 @@
-import logging
-from pydantic import BaseModel
-from typing import Dict, Any, Optional
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from typing import Optional
+from fastapi import APIRouter, Depends, UploadFile, File, Query, HTTPException, Request
 from drug.service import DrugService
 from drug.dependencies import get_drug_service
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/drugs", tags=["drug"])
 
@@ -17,47 +13,37 @@ async def upload_drug_img(
 ):
     return await service.upload_drug_img(image)
 
-
-class DrugFilters(BaseModel):
-    shape: Optional[str] = None
-    color: Optional[str] = None
-    dosageForm: Optional[str] = None
-    category: Optional[str] = None
-
-class DrugSearchRequest(BaseModel):
-    keyword: Optional[str] = None
-    filters: Optional[DrugFilters] = None
-
 # 검색 필터 API
-@router.post("/select_drug")
+@router.get("/select_drug")
 def select_drug(
-    request: DrugSearchRequest,
+    keyword: Optional[str] = Query(None),
+    category: Optional[str] = Query(None),
     service: DrugService = Depends(get_drug_service)
 ):
-    print("request",request)
+    if not keyword and not category:
+        return {"status": "success", "count": 0, "data": []}
+
     try:
-        results = service.filter_drugs(
-            keyword=request.keyword,
-            filters=request.filters,
-        )
-        return {
-            "status": "success",
-            "count": len(results),
-            "data": results,
-        }
+        results = service.filter_drugs(keyword=keyword, category=category)
+        return {"status": "success", "count": len(results), "data": results}
     except Exception as e:
-        logger.error(f"검색 중 오류 발생: {e}")
         raise HTTPException(status_code=500, detail="서버 내부 오류로 검색에 실패했습니다.")
 
-# JSON으로 받을 데이터 구조 정의
-class QueryRequest(BaseModel):
-    params: Optional[Dict[str, Any]] = {}
+# 약품 상세 조회 API
+@router.get("/detail")
+def get_drug_detail(
+    drugcd: str = Query(...),
+    service: DrugService = Depends(get_drug_service)
+):
+    result = service.get_drug_detail(drugcd)
+    print({"status": "success", "data": result})
+    return {"status": "success", "data": result}
 
-@router.post("/{query_id}")
+@router.get("/{query_id}")
 def get_drug_by_query(
-        query_id: str,
-        request_data: QueryRequest = None,
-        service: DrugService = Depends(get_drug_service),
-    ):
-    params = request_data.params if request_data and request_data.params else {}
+    query_id: str,
+    request: Request,
+    service: DrugService = Depends(get_drug_service)
+):
+    params = dict(request.query_params)
     return service.get_drug_by_query(query_id, params)

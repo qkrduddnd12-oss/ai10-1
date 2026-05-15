@@ -62,21 +62,12 @@ class DrugService:
         }
 
     def _get_drug_info(self, drug) -> dict:
-        return {
-            "drugnm": drug.drugnm,
-            "ingrkr": drug.ingrkr,
-            "ingren": drug.ingren,
-            "catego": drug.catego,
-            "remark": drug.remark,
-            "effect": drug.effect,
-            "dosage": drug.dosage,
-            "precau": drug.precau,
-            "guides": drug.guides,
-            "imgurl": drug.imgurl,
-            "doping": drug.doping,
-            "durinf": drug.durinf,
-            "aspect": drug.aspect,
-        }
+        fields = [
+            "drugcd", "drugnm", "ingrkr", "ingren", "catego",
+            "remark", "effect", "dosage", "precau", "guides",
+            "imgurl", "doping", "durinf", "aspect",
+        ]
+        return {field: getattr(drug, field) for field in fields}
 
     def _get_same_catego_drugs(self, catego: str, exclude_drugnm: str) -> list:
         if not catego:
@@ -125,7 +116,20 @@ class DrugService:
         
 
 
-    def filter_drugs(self, keyword: str = None, filters=None) -> list:
-        drugs = self.repository.filter_drugs(keyword=keyword, filters=filters)
+    def get_drug_detail(self, drugcd: str) -> dict:
+        drug = self.repository.find_by_drugcd(drugcd)
+        if not drug:
+            raise HTTPException(status_code=404, detail=f"약품을 찾을 수 없습니다: {drugcd}")
+        return self._get_drug_info(drug)
+
+    def filter_drugs(self, keyword: str = None, category: str = None) -> list:
+        """
+        검색 필터 로직: Repository에서 가져온 DB 객체를 클라이언트용 데이터로 변환합니다.
+        """
+        # 1. DB에서 조건에 맞는 약물 객체 리스트 조회
+        drugs = self.repository.filter_drugs(keyword, category)
+        
+        # 2. _get_drug_info 메서드를 사용하여 각 객체를 딕셔너리 형태로 변환하여 반환
+        # (API 응답 시 에러를 방지하고 필요한 필드만 깔끔하게 전달하기 위함)
         return [self._get_drug_info(d) for d in drugs]
     
