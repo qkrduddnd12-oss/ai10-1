@@ -120,7 +120,10 @@ class DrugService:
         drug = self.repository.find_by_drugcd(drugcd)
         if not drug:
             raise HTTPException(status_code=404, detail=f"약품을 찾을 수 없습니다: {drugcd}")
-        return self._get_drug_info(drug)
+        return {
+            **self._get_drug_info(drug),
+            "same_catego_drugs": self._get_same_catego_drugs(drug.catego, drug.drugnm),
+        }
 
     def filter_drugs(self, keyword: str = None, category: str = None) -> list:
         """
