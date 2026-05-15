@@ -1,11 +1,11 @@
 import logging
 from pydantic import BaseModel
 from typing import Dict, Any, Optional
-from fastapi import APIRouter, Depends, UploadFile, File, Query, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from drug.service import DrugService
 from drug.dependencies import get_drug_service
-from drug.database import get_db
-from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/drugs", tags=["drug"])
 
@@ -15,33 +15,38 @@ async def upload_drug_img(
     image: UploadFile = File(...),
     service: DrugService = Depends(get_drug_service)
 ):
-    return await service.upload_drug_img(image)  # image 전달
+    return await service.upload_drug_img(image)
+
+
+class DrugFilters(BaseModel):
+    shape: Optional[str] = None
+    color: Optional[str] = None
+    dosageForm: Optional[str] = None
+    category: Optional[str] = None
 
 class DrugSearchRequest(BaseModel):
     keyword: Optional[str] = None
-    category: Optional[str] = None
+    filters: Optional[DrugFilters] = None
 
 # 검색 필터 API
-@router.post("/select_drug") 
+@router.post("/select_drug")
 def select_drug(
     request: DrugSearchRequest,
-    # Depends: 실행 시점에 필요한 Service 객체를 자동으로 생성하여 주입
     service: DrugService = Depends(get_drug_service)
 ):
+    print("request",request)
     try:
-        # Service의 검색 함수 호출
-        print("keyword, category", request.keyword, request.category)
-        results = service.filter_drugs(keyword=request.keyword, category=request.category)
-        
-        # 최종 결과 반환
+        results = service.filter_drugs(
+            keyword=request.keyword,
+            filters=request.filters,
+        )
         return {
             "status": "success",
-            "count": len(results), # 검색된 개수
-            "data": results        # 실제 약물 정보 리스트
+            "count": len(results),
+            "data": results,
         }
     except Exception as e:
-        # 예기치 못한 에러 발생 시 로그를 남기고 500 에러 응답
-        # logger.error(f"검색 중 오류 발생: {str(e)}")
+        logger.error(f"검색 중 오류 발생: {e}")
         raise HTTPException(status_code=500, detail="서버 내부 오류로 검색에 실패했습니다.")
 
 # JSON으로 받을 데이터 구조 정의
