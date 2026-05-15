@@ -17,14 +17,17 @@ async def upload_drug_img(
 @router.get("/select_drug")
 def select_drug(
     keyword: Optional[str] = Query(None),
-    category: Optional[str] = Query(None),
+    catego: Optional[str] = Query(None),
+    shcate: Optional[str] = Query(None),
+    clcate: Optional[str] = Query(None),
+    dfcate: Optional[str] = Query(None),
     service: DrugService = Depends(get_drug_service)
 ):
-    if not keyword and not category:
+    if not any([keyword, catego, shcate, clcate, dfcate]):
         return {"status": "success", "count": 0, "data": []}
 
     try:
-        results = service.filter_drugs(keyword=keyword, category=category)
+        results = service.filter_drugs(keyword=keyword, catego=catego, shcate=shcate, clcate=clcate, dfcate=dfcate)
         return {"status": "success", "count": len(results), "data": results}
     except Exception as e:
         raise HTTPException(status_code=500, detail="서버 내부 오류로 검색에 실패했습니다.")

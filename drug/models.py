@@ -17,3 +17,6 @@ class Drug(Base):
     doping  = Column(String, nullable=True)   # 도핑
     durinf  = Column(String, nullable=True)   # DUR정보
     aspect  = Column(String, nullable=True)   # 성상
+    shcate  = Column(String, nullable=True)   # 모양 카테고리
+    clcate  = Column(String, nullable=True)   # 색상 카테고리
+    dfcate  = Column(String, nullable=True)   # 제형 카테고리
