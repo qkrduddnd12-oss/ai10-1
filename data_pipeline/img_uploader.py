@@ -23,7 +23,7 @@ TRAINING_KEY      = os.getenv("TRAINING_KEY")
 TRAINING_ENDPOINT = os.getenv("TRAINING_ENDPOINT")
 PROJECT_ID        = os.getenv("TRAINING_PROJECT_ID")
 
-IMAGE_DIR    = "/home/azureuser/bg_aug_img/druginfo"
+IMAGE_DIR    = "/home/azureuser/ex_aug_img_0515"
 BATCH_SIZE   = 64  # Custom Vision 단일 배치 최대 이미지 수
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".gif")
@@ -44,7 +44,7 @@ def load_drug_map_from_db() -> dict[str, str]:
 
 
 # ── 로컬 이미지 파일 수집 ────────────────────────────────────────────
-_SYNTH_RE = re.compile(r"_synth_\d+$")
+_SYNTH_RE = re.compile(r'(_cov)?(_\d+)?_synth_\d+$')
 
 def collect_images(image_dir: str, drug_map: dict[str, str]) -> dict[str, tuple[str, str]]:
     """drug_cd 파일명으로 이미지를 찾아 {stem: (약품명, 파일경로)} 반환
