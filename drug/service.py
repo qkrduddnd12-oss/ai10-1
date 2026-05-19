@@ -66,7 +66,7 @@ class DrugService:
             "drugcd", "drugnm", "ingrkr", "ingren", "catego",
             "remark", "effect", "dosage", "precau", "guides",
             "imgurl", "doping", "durinf", "aspect",
-            "shcate", "clcate", "dfcate",
+            "shcate", "clcate", "dfcate", "intact"
         ]
         return {field: getattr(drug, field) for field in fields}
 

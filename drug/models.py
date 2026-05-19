@@ -20,3 +20,4 @@ class Drug(Base):
     shcate  = Column(String, nullable=True)   # 모양 카테고리
     clcate  = Column(String, nullable=True)   # 색상 카테고리
     dfcate  = Column(String, nullable=True)   # 제형 카테고리
+    intact  = Column(String, nullable=True)   # 상호복용

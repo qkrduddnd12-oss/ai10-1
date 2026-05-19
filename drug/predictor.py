@@ -8,7 +8,7 @@ load_dotenv()
 PREDICTION_KEY      = os.getenv("PREDICTION_KEY")
 PREDICTION_ENDPOINT = os.getenv("PREDICTION_ENDPOINT")
 PROJECT_ID          = os.getenv("PROJECT_ID")
-PUBLISHED_NAME      = os.getenv("PUBLISHED_NAME", "Iteration1")
+PUBLISHED_NAME      = os.getenv("PUBLISHED_NAME", "Iteration3")
 
 def get_predictor() -> CustomVisionPredictionClient:
     credentials = ApiKeyCredentials(in_headers={"Prediction-key": PREDICTION_KEY})
