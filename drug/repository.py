@@ -54,5 +54,5 @@ class DrugRepository:
         if dfcate:
             query = query.filter(drug.models.Drug.dfcate.ilike(f"%{dfcate}%"))
 
-        return query.all()
+        return query.order_by(drug.models.Drug.drugnm).all()
     
